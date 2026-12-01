@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Flashcards — Unit 2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #1a1d23; color: #eee; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px; }
+  h1 { font-size: 20px; margin-bottom: 4px; font-weight: 600; }
+  .sub { color: #8a93a3; font-size: 13px; margin-bottom: 20px; }
+  .card {
+    width: min(560px, 92vw); height: 300px; perspective: 1200px; cursor: pointer; user-select: none;
+  }
+  .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .35s; }
+  .card.flip .card-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; padding: 28px;
+    font-size: 28px; text-align: center; line-height: 1.35;
+  }
+  .front { background: #2b3040; border: 1px solid #3d4356; }
+  .back  { background: #24486b; border: 1px solid #35608c; transform: rotateY(180deg); font-size: 26px; }
+  .hint { margin-top: 12px; color: #8a93a3; font-size: 12px; }
+  .btns { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+  button {
+    padding: 10px 22px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer;
+    background: #2b3040; color: #eee; border: 1px solid #3d4356;
+  }
+  button:hover { filter: brightness(1.2); }
+  .know  { background: #1f6b3a; border-color: #2c8a4d; }
+  .again { background: #7a2d2d; border-color: #a03d3d; }
+  .stat { margin-top: 16px; font-size: 14px; color: #8a93a3; }
+  .stat b { color: #eee; }
+  .bar { width: min(560px, 92vw); height: 6px; background: #2b3040; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .bar > div { height: 100%; background: #2c8a4d; width: 0; transition: width .3s; }
+  .done { display: none; text-align: center; margin-top: 40px; }
+  .done h2 { font-size: 22px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<h1>Vocabulary — Unit 2 (pp. 33–36)</h1>
+<div class="sub">Клик / пробел — перевернуть &nbsp;•&nbsp; ← → — навигация &nbsp;•&nbsp; 1 — не знаю, 2 — знаю</div>
+
+<div class="card" id="card" onclick="flip()">
+  <div class="card-inner">
+    <div class="face front" id="front"></div>
+    <div class="face back" id="back"></div>
+  </div>
+</div>
+<div class="hint">нажми на карточку, чтобы увидеть перевод</div>
+
+<div class="btns">
+  <button onclick="swapDir()" id="dirBtn">RU → EN</button>
+  <button onclick="shuffle()">Перемешать</button>
+  <button class="again" onclick="mark(false)">Не знаю (1)</button>
+  <button class="know"  onclick="mark(true)">Знаю (2)</button>
+</div>
+
+<div class="stat" id="stat"></div>
+<div class="bar"><div id="barfill"></div></div>
+
+<div class="done" id="done">
+  <h2>Раунд окончен</h2>
+  <div id="doneStat" class="stat"></div>
+  <div class="btns">
+    <button onclick="restart(false)">Повторить все</button>
+    <button class="again" onclick="restart(true)">Повторить только «не знаю»</button>
+  </div>
+</div>
+
+<script>
+const CARDS = [
+["to catch the world off guard","застать (мир) врасплох"],
+["long-standing","давний"],
+["domino effect","цепная реакция"],
+["pending","предстоящий"],
+["last straw","последняя капля"],
+["in the wake of","в результате / вследствие"],
+["fundamental","фундаментальный"],
+["right to self-determination","право на самоопределение"],
+["crimes against humanity","преступления против человечности"],
+["genocide","геноцид"],
+["troops","войска"],
+["strained alliances","напряжённые отношения"],
+["moral grounds","моральные основания"],
+["atrocity","зверство"],
+["to condemn genocide as a crime","осудить геноцид как преступление"],
+["legal grounds","юридические основания"],
+["to spare","спасти / сохранить"],
+["the lives of countless innocents","жизни бесчисленных невинных"],
+["external consequences","внешние последствия"],
+["failed state","несостоявшееся государство"],
+["insurgency","мятеж"],
+["to take hostage","брать в заложники"],
+["to pay ransoms","выплачивать выкупы"],
+["meager","скудный"],
+["lawlessness","беззаконие"],
+["to manifest itself in","проявляться в"],
+["to cease all offshore dumping","прекратить весь морской сброс отходов"],
+["a remedy to the problem","средство от проблемы"],
+["to patrol the water","патрулировать воды"],
+["to abound","изобиловать"],
+["sovereignty","суверенитет"],
+["territorial integrity","территориальная целостность"],
+["to do likewise","поступать так же"],
+["to meddle","вмешиваться"],
+["golden rule","золотое правило"],
+["to ratify","ратифицировать / утвердить"],
+["spokesman","представитель"],
+["to halt the indiscriminate use of force","остановить неизбирательное применение силы"],
+["vital interests","жизненные интересы"],
+["to divert resources","отвлекать / перенаправлять ресурсы"],
+["inception","начало"],
+["spending","расходы"],
+["economic recession","экономический спад"],
+["biased","предвзятый"],
+["vindicator","защитник"],
+["Monroe Doctrine","доктрина Монро"],
+["to cease","прекращать"],
+["ostensible bias","кажущаяся предвзятость"],
+["moral imperative","моральная обязанность"],
+["preemptive war","превентивная война"],
+["to topple","свергнуть / опрокинуть"],
+["retreat","отступление / возвращение"],
+["inherent lack","присущий недостаток"],
+["imminent","неизбежный"],
+["aversion","неприятие / отвращение"],
+["encroachment","посягательство"],
+["to be justified in intervening","быть вправе вмешиваться"],
+["unacceptable","неприемлемый"],
+["unattended","оставленный без внимания"],
+["not in the interest of a foreign country","не в интересах иностранного государства"],
+["to opine","высказывать мнение"],
+["preemption","упреждение / превентивное действие"],
+["quixotism","донкихотство"],
+["deployment","размещение / переброска"],
+["execution","казнь"],
+["likelihood","вероятность"],
+["case in point","показательный пример"],
+["latter","последний (из двух)"],
+["civil war","гражданская война"],
+["human rights","права человека"],
+["regime change","смена режима"],
+["to be in somebody's vital interests","отвечать чьим-либо жизненным интересам"],
+["to breach sovereignty","нарушать суверенитет"],
+["to commit atrocities","совершать зверства"],
+["to condemn something as a crime","осуждать что-либо как преступление"],
+["to deploy armed forces","вводить / размещать вооружённые силы"],
+["to enter an international coalition / alliance","вступать в международную коалицию / альянс"],
+["to meddle in internal affairs","вмешиваться во внутренние дела"],
+["to sanction intervention","санкционировать вмешательство"],
+["to prevent genocide","предотвращать геноцид"],
+["to respect territorial integrity","уважать территориальную целостность"],
+["to justify intervention","оправдывать вмешательство"],
+["to spread democracy","распространять демократию"],
+["key advocates of this position","ключевые сторонники этой позиции"],
+["to be biased toward / against something","быть предвзятым к / против чего-либо"],
+["to consider something appropriate","считать что-либо уместным"],
+["to deal with the problem","справляться с проблемой"],
+["to fall within the bounds of","укладываться в рамки"],
+["to have a fundamental right","иметь основополагающее право"],
+["to have a lasting effect","оказывать длительное воздействие"],
+["to pose a threat","представлять угрозу"],
+["to take action","принимать меры"],
+["to take something into account","принимать во внимание"],
+];
+
+let dir = 0; // 0: EN->RU, 1: RU->EN
+let deck = CARDS.map((_, i) => i);
+let pos = 0, flipped = false;
+let unknown = new Set();
+
+function render() {
+  const [en, ru] = CARDS[deck[pos]];
+  document.getElementById('front').textContent = dir ? ru : en;
+  document.getElementById('back').textContent  = dir ? en : ru;
+  document.getElementById('card').classList.remove('flip');
+  flipped = false;
+  document.getElementById('stat').innerHTML =
+    `Карточка <b>${pos + 1}</b> / ${deck.length} &nbsp;•&nbsp; не знаю: <b>${unknown.size}</b>`;
+  document.getElementById('barfill').style.width = (pos / deck.length * 100) + '%';
+}
+function flip() {
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flip', flipped);
+}
+function mark(known) {
+  if (!known) unknown.add(deck[pos]); else unknown.delete(deck[pos]);
+  next();
+}
+function next() {
+  pos++;
+  if (pos >= deck.length) return finish();
+  render();
+}
+function prev() { if (pos > 0) { pos--; render(); } }
+function finish() {
+  document.getElementById('card').style.display = 'none';
+  document.querySelector('.hint').style.display = 'none';
+  document.getElementById('done').style.display = 'block';
+  document.getElementById('doneStat').innerHTML = `Знаю: <b>${deck.length - unknown.size}</b> • Не знаю: <b>${unknown.size}</b>`;
+  document.getElementById('barfill').style.width = '100%';
+}
+function restart(onlyUnknown) {
+  deck = onlyUnknown && unknown.size ? [...unknown] : CARDS.map((_, i) => i);
+  pos = 0;
+  document.getElementById('card').style.display = '';
+  document.querySelector('.hint').style.display = '';
+  document.getElementById('done').style.display = 'none';
+  render();
+}
+function shuffle() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  pos = 0; render();
+}
+function swapDir() {
+  dir = 1 - dir;
+  document.getElementById('dirBtn').textContent = dir ? 'EN → RU' : 'RU → EN';
+  render();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
+  else if (e.key === 'ArrowRight') next();
+  else if (e.key === 'ArrowLeft') prev();
+  else if (e.key === '1') mark(false);
+  else if (e.key === '2') mark(true);
+});
+render();
+</script>
+</body>
+</html>
