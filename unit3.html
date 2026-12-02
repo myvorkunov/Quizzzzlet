@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary — Unit 3 Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: #1a1d23; color: #eee; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 24px; }
+  h1 { font-size: 20px; margin-bottom: 4px; font-weight: 600; }
+  .sub { color: #8a93a3; font-size: 13px; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tabs button.active { background: #24486b; border-color: #35608c; }
+  .card { width: min(560px, 92vw); height: 300px; perspective: 1200px; cursor: pointer; user-select: none; }
+  .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .35s; }
+  .card.flip .card-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; padding: 28px;
+    font-size: 26px; text-align: center; line-height: 1.35;
+  }
+  .front { background: #2b3040; border: 1px solid #3d4356; }
+  .back  { background: #24486b; border: 1px solid #35608c; transform: rotateY(180deg); font-size: 24px; }
+  .hint { margin-top: 12px; color: #8a93a3; font-size: 12px; }
+  .btns { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+  button { padding: 10px 22px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; background: #2b3040; color: #eee; border: 1px solid #3d4356; }
+  button:hover { filter: brightness(1.2); }
+  .know  { background: #1f6b3a; border-color: #2c8a4d; }
+  .again { background: #7a2d2d; border-color: #a03d3d; }
+  .stat { margin-top: 16px; font-size: 14px; color: #8a93a3; }
+  .stat b { color: #eee; }
+  .bar { width: min(560px, 92vw); height: 6px; background: #2b3040; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .bar > div { height: 100%; background: #2c8a4d; width: 0; transition: width .3s; }
+  .hidden { display: none !important; }
+
+  /* === Test mode === */
+  .qbox { width: min(640px, 94vw); background: #2b3040; border: 1px solid #3d4356; border-radius: 16px; padding: 24px 28px; }
+  .qtype { color: #8a93a3; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .qtext { font-size: 22px; line-height: 1.35; margin-bottom: 6px; }
+  .qsub  { color: #8a93a3; font-size: 14px; margin-bottom: 18px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    padding: 13px 16px; border-radius: 10px; background: #1f2430; border: 1px solid #3d4356;
+    cursor: pointer; font-size: 16px; text-align: left; line-height: 1.3;
+  }
+  .opt:hover { border-color: #5a6b8c; }
+  .opt.correct { background: #1f6b3a; border-color: #2c8a4d; }
+  .opt.wrong   { background: #7a2d2d; border-color: #a03d3d; }
+  .opt.dim { opacity: .45; pointer-events: none; }
+  .tfrow { display: flex; gap: 12px; }
+  .tfrow .opt { flex: 1; text-align: center; font-size: 18px; }
+  .ans { width: 100%; padding: 13px 16px; border-radius: 10px; background: #1f2430; border: 1px solid #3d4356;
+         color: #eee; font-size: 17px; outline: none; }
+  .ans:focus { border-color: #5a6b8c; }
+  .fb { margin-top: 14px; font-size: 15px; min-height: 22px; }
+  .fb.ok { color: #6fdc8c; }
+  .fb.bad { color: #ff8a8a; }
+  .pair { font-size: 20px; line-height: 1.4; margin-bottom: 4px; }
+  .pair .arr { color: #8a93a3; margin: 0 10px; }
+  .setup { width: min(560px, 92vw); background: #2b3040; border: 1px solid #3d4356; border-radius: 16px; padding: 22px 26px; }
+  .setup h3 { font-size: 15px; margin-bottom: 12px; }
+  .setup label { display: block; margin: 8px 0; font-size: 15px; cursor: pointer; }
+  .setup input[type=checkbox] { margin-right: 8px; transform: scale(1.15); }
+  .setup select { background: #1f2430; color: #eee; border: 1px solid #3d4356; border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .results { width: min(640px, 94vw); }
+  .results h2 { text-align: center; margin-bottom: 4px; }
+  .score { text-align: center; font-size: 40px; font-weight: 700; margin: 10px 0 18px; }
+  .mistake { background: #2b3040; border: 1px solid #7a2d2d; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+  .mistake .m-q { color: #8a93a3; font-size: 13px; margin-bottom: 4px; }
+  .mistake .m-a { color: #ff8a8a; }
+  .mistake .m-c { color: #6fdc8c; }
+</style>
+</head>
+<body>
+<h1 id="title">Vocabulary — Unit 3 Quiz (115 слов)</h1>
+<div class="sub" id="subtitle">Карточки: клик — перевернуть • ← → — навигация • 1 — не знаю, 2 — знаю</div>
+
+<div class="tabs">
+  <button id="tabCards" class="active" onclick="setMode('cards')">Карточки</button>
+  <button id="tabTest" onclick="setMode('test')">Тест</button>
+</div>
+
+<!-- ==================== CARDS MODE ==================== -->
+<div id="cardsMode">
+  <div class="card" id="card" onclick="flip()">
+    <div class="card-inner">
+      <div class="face front" id="front"></div>
+      <div class="face back" id="back"></div>
+    </div>
+  </div>
+  <div class="hint">нажми на карточку, чтобы увидеть перевод</div>
+  <div class="btns">
+    <button onclick="swapDir()" id="dirBtn">RU → EN</button>
+    <button onclick="shuffleDeck()">Перемешать</button>
+    <button class="again" onclick="mark(false)">Не знаю (1)</button>
+    <button class="know"  onclick="mark(true)">Знаю (2)</button>
+  </div>
+  <div class="stat" id="stat"></div>
+  <div class="bar"><div id="barfill"></div></div>
+  <div class="done hidden" id="done">
+    <h2>Раунд окончен</h2>
+    <div id="doneStat" class="stat"></div>
+    <div class="btns">
+      <button onclick="restart(false)">Повторить все</button>
+      <button class="again" onclick="restart(true)">Повторить только «не знаю»</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TEST MODE ==================== -->
+<div id="testMode" class="hidden">
+  <div class="setup" id="testSetup">
+    <h3>Настройки теста</h3>
+    <label>Вопросов:
+      <select id="qCount">
+        <option value="10">10</option>
+        <option value="20" selected>20</option>
+        <option value="0">все слова</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="tMC" checked>Выбор из 4 вариантов</label>
+    <label><input type="checkbox" id="tTF" checked>Верно / Неверно</label>
+    <label><input type="checkbox" id="tWR" checked>Письменный ответ</label>
+    <label>Направление:
+      <select id="qDir">
+        <option value="mix" selected>Смешанное</option>
+        <option value="enru">EN → RU</option>
+        <option value="ruen">RU → EN</option>
+      </select>
+    </label>
+    <div class="btns"><button class="know" onclick="startTest()">Начать тест</button></div>
+  </div>
+
+  <div class="qbox hidden" id="qbox">
+    <div class="qtype" id="qtype"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qsub" id="qsub"></div>
+    <div id="qbody"></div>
+    <div class="fb" id="fb"></div>
+    <div class="btns" style="margin-top:10px">
+      <button id="overrideBtn" class="hidden know" onclick="markCorrect()">Засчитать верным</button>
+      <button id="nextBtn" class="hidden" onclick="nextQ()">Дальше →</button>
+    </div>
+  </div>
+  <div class="stat" id="tstat"></div>
+  <div class="bar"><div id="tbarfill"></div></div>
+
+  <div class="results hidden" id="results">
+    <h2>Результат</h2>
+    <div class="score" id="score"></div>
+    <div id="mistakes"></div>
+    <div class="btns">
+      <button onclick="showSetup()">Новый тест</button>
+      <button class="again" onclick="retakeMistakes()">Пересдать ошибки</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CARDS = [
+["Economic discrepancy / disparity / inequality","Экономическое неравенство, расхождение"],
+["Fair wages and safe working conditions","Справедливая оплата труда и безопасные условия труда"],
+["Government subsidies","Государственные субсидии"],
+["Progressive income tax system","Прогрессивная система налогообложения доходов"],
+["Public services","Общественные услуги"],
+["Safety net","Подушка безопасности, система социальной защиты"],
+["Social class / strata","Социальный класс / социальные слои"],
+["Socially just","Социально справедливый"],
+["To earn one's fortunes","Заработать своё состояние"],
+["To live on the dole","Жить на пособие по безработице"],
+["To provide equal opportunities","Предоставлять равные возможности"],
+["To raise the standard of living","Повышать уровень жизни"],
+["To tax at a higher rate","Облагать налогом по более высокой ставке"],
+["Universal health care","Всеобщее здравоохранение"],
+["Wealth redistribution","Перераспределение богатства"],
+["A case in point","Показательный пример"],
+["A heated debate","Ожесточённая дискуссия"],
+["At one's most extreme","В своём крайнем проявлении"],
+["Factors at play","Действующие, важные факторы"],
+["Free of charge","Бесплатно"],
+["The most commonly used","Наиболее часто используемый"],
+["To add fuel to the fire","Подливать масло в огонь"],
+["To be driven to action","Быть побуждённым к действию"],
+["To be nowhere near as","Быть далеко не таким, даже близко не"],
+["To deal with the problem","Решать проблему"],
+["To establish a relationship","Устанавливать взаимосвязь"],
+["To have a moral obligation","Иметь моральное обязательство"],
+["To provide an incentive for","Создавать стимул для"],
+["To see as a given","Воспринимать как данность"],
+["To subscribe to the belief that","Придерживаться убеждения, что"],
+["Household wealth","Благосостояние, богатство домохозяйства"],
+["Discrepancies","Несоответствия, расхождения"],
+["To surge / to skyrocket","Резко возрастать, стремительно расти"],
+["Wealth imbalance","Дисбаланс благосостояния"],
+["Lack of food security","Недостаточный уровень продовольственной безопасности"],
+["Spurned","Отвергнутый"],
+["Gini Index","Индекс Джини, показатель экономического расслоения общества"],
+["Dental subsidy","Субсидия на стоматологические услуги"],
+["Tax revenue","Налоговые поступления"],
+["To shuffle","Перемешивать, перераспределять"],
+["As a given","Как данность"],
+["To be held back","Быть сдерживаемым, задерживаться в развитии"],
+["Religious convictions","Религиозные убеждения"],
+["Downtrodden","Угнетённый, притесняемый"],
+["Faith-driven responsibility","Ответственность, обусловленная верой"],
+["Purchasing power","Покупательная способность"],
+["Cash flow","Денежный поток"],
+["Crime rate","Уровень преступности"],
+["Per capita rate","Показатель в расчёте на душу населения"],
+["Homicide","Убийство"],
+["Detriment","Ущерб, вред"],
+["To misplace funds","Некорректное, нецелевое распределение средств"],
+["To be rooted in","Уходить корнями в, основываться на"],
+["To cheat taxpayers out of their money","Обманом выманивать деньги у налогоплательщиков"],
+["Income bracket","Диапазон доходов, доходная категория"],
+["The haves and have-nots","Имущие и неимущие"],
+["Upheaval","Потрясение, бунт, переворот"],
+["Underprivileged","Социально обделённые"],
+["Destitute","Обездоленные, крайне бедные"],
+["To be fed by","Подпитываться, финансироваться за счёт"],
+["Blatant theft","Откровенное воровство"],
+["Across the board","Повсеместно, для всех без исключения"],
+["To profit off somebody","Наживаться на ком-либо"],
+["Preexisting assets","Уже существующие активы"],
+["On moral and economic grounds","По моральным и экономическим соображениям"],
+["On the backs of the working class","За счёт труда рабочего класса"],
+["To be exploited","Подвергаться эксплуатации"],
+["Career advancement","Карьерный рост"],
+["Owing to","Вследствие, по причине"],
+["Wealth stratification","Имущественное расслоение"],
+["Handout","Безвозмездная помощь, подачка"],
+["Counterproductive","Контрпродуктивный, приводящий к обратному результату"],
+["To take the burden of responsibility off individuals","Снимать бремя ответственности с отдельных людей"],
+["To get by","Сводить концы с концами"],
+["To go largely unmet","Оставаться в значительной степени неудовлетворённым"],
+["Economic self-reliance","Экономическая самостоятельность"],
+["Strong work ethic","Высокая трудовая этика, трудолюбие"],
+["Laissez-faire economics","Экономика, основанная на принципе невмешательства государства"],
+["To sustain itself","Поддерживать собственное существование"],
+["Bottom-up rebellion","Восстание, исходящее из низших слоёв общества"],
+["To take advantage of somebody","Использовать кого-либо в своих интересах"],
+["To assert","Утверждать, заявлять"],
+["To close the gap","Сокращать разрыв"],
+["To boost living standards","Повышать уровень жизни"],
+["To lend itself to","Располагать к чему-либо, становиться предметом чего-либо"],
+["To translate into","Приводить к чему-либо, выражаться в чём-либо"],
+["To share one's substance","Делиться своим имуществом, средствами"],
+["To advocate privatization","Выступать за приватизацию"],
+["Exponentially more expensive","Многократно дороже"],
+["To the detriment of","В ущерб кому-либо"],
+["Genuinely","Действительно, по-настоящему"],
+["Voluntary charitable giving","Добровольные благотворительные пожертвования"],
+["To have no claim on somebody","Не иметь права что-либо требовать от кого-либо"],
+["To abuse the system","Злоупотреблять системой"],
+["Hard-earned money","Деньги, заработанные тяжёлым трудом"],
+["To assess a tax","Начислять налог"],
+["A distinguishing feature","Отличительная черта"],
+["Predecessors","Предшественники"],
+["To persist","Сохраняться, продолжать существовать"],
+["Far-reaching","Масштабный, имеющий далеко идущие последствия"],
+["Downright","Совершенно, откровенно, абсолютно"],
+["Hostility","Враждебность"],
+["To mandate","Предписывать, устанавливать в обязательном порядке"],
+["Government-mandated","Установленный государством в обязательном порядке"],
+["The notion of progress","Представление о прогрессе"],
+["legal aid","бесплатная юридическая помощь"],
+["maternity leave","декретный отпуск"],
+["small business grants","гранты для малого бизнеса"],
+["road maintenance","содержание дорог"],
+["Born with a silver spoon in your mouth","рожденный в богатой семье"],
+["make a killing","сорвать куш, нажиться"],
+["feel the pinch","ощущать нехватку средств, быть в очень трудном финансовом положении"],
+["be on the breadline","быть очень бедным, едва сводить концы с концами"],
+["as poor as a church mouse","бедный как церковная мышь"],
+["money talks","деньги решают все"],
+];
+
+/* ============ shared ============ */
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const $ = id => document.getElementById(id);
+
+/* ============ CARDS MODE ============ */
+let dir = 0;
+let deck = CARDS.map((_, i) => i);
+let pos = 0, flipped = false;
+let unknown = new Set();
+
+function renderCard() {
+  const [en, ru] = CARDS[deck[pos]];
+  $('front').textContent = dir ? ru : en;
+  $('back').textContent  = dir ? en : ru;
+  $('card').classList.remove('flip');
+  flipped = false;
+  $('stat').innerHTML = `Карточка <b>${pos + 1}</b> / ${deck.length} &nbsp;•&nbsp; не знаю: <b>${unknown.size}</b>`;
+  $('barfill').style.width = (pos / deck.length * 100) + '%';
+}
+function flip() { flipped = !flipped; $('card').classList.toggle('flip', flipped); }
+function mark(known) { if (!known) unknown.add(deck[pos]); else unknown.delete(deck[pos]); nextCard(); }
+function nextCard() { pos++; if (pos >= deck.length) return finishRound(); renderCard(); }
+function prevCard() { if (pos > 0) { pos--; renderCard(); } }
+function finishRound() {
+  $('card').style.display = 'none';
+  $('stat').innerHTML = `Знаю: <b>${deck.length - unknown.size}</b> • Не знаю: <b>${unknown.size}</b>`;
+  $('done').classList.remove('hidden');
+  $('barfill').style.width = '100%';
+}
+function restart(onlyUnknown) {
+  deck = onlyUnknown && unknown.size ? [...unknown] : CARDS.map((_, i) => i);
+  pos = 0;
+  $('card').style.display = '';
+  $('done').classList.add('hidden');
+  renderCard();
+}
+function shuffleDeck() { deck = shuffled(deck); pos = 0; renderCard(); }
+function swapDir() {
+  dir = 1 - dir;
+  $('dirBtn').textContent = dir ? 'EN → RU' : 'RU → EN';
+  renderCard();
+}
+
+/* ============ TEST MODE ============ */
+let qs = [], qi = 0, score = 0, mistakes = [];
+
+function setMode(m) {
+  const test = m === 'test';
+  $('cardsMode').classList.toggle('hidden', test);
+  $('testMode').classList.toggle('hidden', !test);
+  $('tabCards').classList.toggle('active', !test);
+  $('tabTest').classList.toggle('active', test);
+  $('subtitle').textContent = test
+    ? 'Тест: выбор из 4 • верно/неверно • письменный ответ'
+    : 'Карточки: клик — перевернуть • ← → — навигация • 1 — не знаю, 2 — знаю';
+}
+
+function buildQuestions(pool, count, types) {
+  const cards = shuffled(pool.map(i => CARDS[i]));
+  let n = count > 0 ? Math.min(count, cards.length) : cards.length;
+  const picked = cards.slice(0, n);
+  const out = [];
+  picked.forEach((c, i) => {
+    const type = types[i % types.length];
+    const dirQ = $('qDir').value === 'mix' ? (Math.random() < 0.5 ? 0 : 1)
+             : $('qDir').value === 'enru' ? 0 : 1;
+    const cardIdx = CARDS.indexOf(c);
+    if (type === 'mc') {
+      const others = shuffled(CARDS.filter(x => x !== c)).slice(0, 3);
+      const opts = shuffled([c, ...others]);
+      out.push({ type, cardIdx, dir: dirQ, opts: opts.map(o => dirQ ? o[0] : o[1]),
+                 answer: dirQ ? c[0] : c[1] });
+    } else if (type === 'tf') {
+      // show term + maybe-wrong definition
+      const truthful = Math.random() < 0.5;
+      const shownDef = truthful ? c[1] : shuffled(CARDS.filter(x => x !== c))[0][1];
+      out.push({ type, cardIdx, term: c[0], shownDef, answer: truthful });
+    } else { // written
+      out.push({ type, cardIdx, dir: dirQ, answer: dirQ ? c[0] : c[1] });
+    }
+  });
+  return out;
+}
+
+function startTest(fromCards) {
+  const types = [];
+  if ($('tMC').checked) types.push('mc');
+  if ($('tTF').checked) types.push('tf');
+  if ($('tWR').checked) types.push('wr');
+  if (!types.length) { alert('Выберите хотя бы один тип вопросов'); return; }
+  const pool = fromCards || CARDS.map((_, i) => i);
+  qs = buildQuestions(pool, parseInt($('qCount').value), types);
+  qi = 0; score = 0; mistakes = [];
+  $('testSetup').classList.add('hidden');
+  $('results').classList.add('hidden');
+  $('qbox').classList.remove('hidden');
+  renderQ();
+}
+
+function renderQ() {
+  const q = qs[qi];
+  const c = CARDS[q.cardIdx];
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  $('nextBtn').classList.add('hidden');
+  $('overrideBtn').classList.add('hidden');
+  lastWrong = null;
+  const body = $('qbody'); body.innerHTML = '';
+
+  if (q.type === 'mc') {
+    $('qtype').textContent = 'Выберите правильный вариант';
+    $('qtext').textContent = q.dir ? c[1] : c[0];
+    $('qsub').textContent = q.dir ? 'как это переводится на английский?' : 'как это переводится на русский?';
+    const wrap = document.createElement('div'); wrap.className = 'opts';
+    q.opts.forEach(o => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => answerMC(b, o === q.answer, wrap, o);
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  } else if (q.type === 'tf') {
+    $('qtype').textContent = 'Верно или неверно?';
+    $('qtext').innerHTML = `<span class="pair">${q.term}<span class="arr">=</span>${q.shownDef}</span>`;
+    $('qsub').textContent = 'соответствует ли перевод термину?';
+    const wrap = document.createElement('div'); wrap.className = 'tfrow';
+    [['Верно', true], ['Неверно', false]].forEach(([label, v]) => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = label;
+      b.onclick = () => answerTF(b, v, wrap);
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  } else {
+    $('qtype').textContent = 'Письменный ответ';
+    $('qtext').textContent = q.dir ? c[1] : c[0];
+    $('qsub').textContent = q.dir ? 'напишите по-английски' : 'напишите по-русски';
+    const inp = document.createElement('input');
+    inp.className = 'ans'; inp.id = 'wrInput'; inp.placeholder = 'ваш ответ…';
+    inp.autocomplete = 'off';
+    inp.onkeydown = e => { if (e.key === 'Enter') answerWR(inp.value); };
+    body.appendChild(inp);
+    const btn = document.createElement('div'); btn.className = 'btns';
+    btn.innerHTML = '<button class="know" onclick="answerWR(document.getElementById(\'wrInput\').value)">Проверить</button>';
+    body.appendChild(btn);
+    setTimeout(() => inp.focus(), 50);
+  }
+  $('tstat').innerHTML = `Вопрос <b>${qi + 1}</b> / ${qs.length} &nbsp;•&nbsp; верно: <b>${score}</b>`;
+  $('tbarfill').style.width = (qi / qs.length * 100) + '%';
+}
+
+function norm(s) {
+  return s.toLowerCase().trim()
+    .replace(/^to\s+/, '')
+    .replace(/[.!?,;:…«»"''()\[\]]/g, '')
+    .replace(/\s+/g, ' ');
+}
+function variants(ans) {
+  // accept "/"/";"/"," separated variants and variants in parentheses stripped
+  const parts = ans.split(/\s*[/;,]\s*/).map(norm);
+  const noPar = norm(ans.replace(/\(.*?\)/g, ''));
+  parts.push(noPar);
+  return [...new Set(parts)];
+}
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const m = a.length, n = b.length, d = Array.from({length: m+1}, (_,i)=>[i, ...Array(n).fill(0)]);
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function isCorrect(input, answer) {
+  const v = norm(input);
+  if (!v) return false;
+  return variants(answer).some(a => a === v || (a.length > 4 && lev(a, v) <= 1));
+}
+
+function lockOpts(wrap) { [...wrap.children].forEach(b => { if (!b.classList.contains('correct') && !b.classList.contains('wrong')) b.classList.add('dim'); }); }
+let lastWrong = null; // mistake entry of current question, if wrong
+function feedback(ok, correctText, givenText) {
+  $('fb').className = 'fb ' + (ok ? 'ok' : 'bad');
+  $('fb').textContent = ok ? 'Верно!' : 'Неверно. Правильный ответ: ' + correctText;
+  if (!ok) {
+    lastWrong = { q: qs[qi], given: givenText, correct: correctText };
+    mistakes.push(lastWrong);
+    $('overrideBtn').classList.remove('hidden');
+  } else {
+    score++;
+    lastWrong = null;
+  }
+  $('tstat').innerHTML = `Вопрос <b>${qi + 1}</b> / ${qs.length} &nbsp;•&nbsp; верно: <b>${score}</b>`;
+  $('nextBtn').classList.remove('hidden');
+}
+function markCorrect() {
+  if (!lastWrong) return;
+  mistakes = mistakes.filter(m => m !== lastWrong);
+  lastWrong = null;
+  score++;
+  $('fb').className = 'fb ok';
+  $('fb').textContent = 'Верно! (засчитано вручную)';
+  $('tstat').innerHTML = `Вопрос <b>${qi + 1}</b> / ${qs.length} &nbsp;•&nbsp; верно: <b>${score}</b>`;
+  $('overrideBtn').classList.add('hidden');
+}
+function answerMC(btn, ok, wrap, optText) {
+  if (ok) btn.classList.add('correct'); else btn.classList.add('wrong');
+  if (!ok) [...wrap.children].find(b => b.textContent === qs[qi].answer)?.classList.add('correct');
+  lockOpts(wrap);
+  feedback(ok, qs[qi].answer, optText);
+}
+function answerTF(btn, v, wrap) {
+  const ok = v === qs[qi].answer;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  lockOpts(wrap);
+  const c = CARDS[qs[qi].cardIdx];
+  feedback(ok, `${c[0]} = ${c[1]}`, v ? 'Верно' : 'Неверно');
+}
+function answerWR(val) {
+  if ($('wrInput').disabled) return;
+  const ok = isCorrect(val, qs[qi].answer);
+  $('wrInput').style.borderColor = ok ? '#2c8a4d' : '#a03d3d';
+  $('wrInput').disabled = true;
+  feedback(ok, qs[qi].answer, val);
+}
+function nextQ() {
+  qi++;
+  if (qi >= qs.length) return showResults();
+  renderQ();
+}
+function showResults() {
+  $('qbox').classList.add('hidden');
+  $('results').classList.remove('hidden');
+  $('tbarfill').style.width = '100%';
+  const pct = Math.round(score / qs.length * 100);
+  $('score').textContent = `${score} / ${qs.length} (${pct}%)`;
+  const box = $('mistakes'); box.innerHTML = '';
+  if (!mistakes.length) {
+    box.innerHTML = '<div class="stat" style="text-align:center">Без ошибок!</div>';
+  } else {
+    box.innerHTML = '<h3 style="margin-bottom:10px">Ошибки:</h3>';
+    mistakes.forEach(m => {
+      const c = CARDS[m.q.cardIdx];
+      const div = document.createElement('div'); div.className = 'mistake';
+      div.innerHTML = `<div class="m-q">${m.q.type === 'tf' ? 'верно/неверно' : 'перевод'}</div>
+        <div><b>${c[0]}</b> — ${c[1]}</div>
+        <div class="m-a">Ваш ответ: ${m.given}</div>`;
+      box.appendChild(div);
+    });
+  }
+}
+function showSetup() {
+  $('results').classList.add('hidden');
+  $('qbox').classList.add('hidden');
+  $('testSetup').classList.remove('hidden');
+}
+function retakeMistakes() {
+  if (!mistakes.length) return;
+  const idxs = [...new Set(mistakes.map(m => m.q.cardIdx))];
+  qs = mistakes.map(m => m.q); // same questions again
+  qi = 0; score = 0; mistakes = [];
+  $('results').classList.add('hidden');
+  $('qbox').classList.remove('hidden');
+  renderQ();
+}
+
+/* ============ keyboard ============ */
+document.addEventListener('keydown', e => {
+  if (!$('cardsMode').classList.contains('hidden')) {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
+    else if (e.key === 'ArrowRight') nextCard();
+    else if (e.key === 'ArrowLeft') prevCard();
+    else if (e.key === '1') mark(false);
+    else if (e.key === '2') mark(true);
+  } else {
+    if (e.key === 'Enter' && !$('nextBtn').classList.contains('hidden')) nextQ();
+  }
+});
+renderCard();
+</script>
+</body>
+</html>
